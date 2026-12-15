@@ -1,0 +1,29 @@
+name: Sync Disbursements
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'db-sales/disbursements/**'
+      - '.github/workflows/sync-disbursements.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Sync Disbursements
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          git subtree split --prefix=db-sales/disbursements -b disbursements-deploy
+          git push https://x-access-token:${SYNC_TOKEN}@github.com/Yingyikuang/disbursements.git disbursements-deploy:main
