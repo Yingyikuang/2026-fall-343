@@ -1,0 +1,30 @@
+name: Sync Disbursements
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'db-sales/disbursements/**'
+      - '.github/workflows/sync-disbursements.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Sync disbursements
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          git remote add disbursements "https://x-access-token:${GH_TOKEN}@github.com/Yingyikuang/disbursements.git"
+          git subtree push --prefix=db-sales/disbursements disbursements main
